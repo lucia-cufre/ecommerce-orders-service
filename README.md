@@ -80,3 +80,14 @@ TODO
   Zod because of the type inference.
 - **Architecture diagram:** I sketched the architecture by hand and used Claude to turn
   it into a clean Excalidraw diagram and to review it.
+
+  ## Future improvements
+
+- **Customer identity out of the URL.** Customers currently send their email as a query
+  parameter (`GET /orders?email=...`). Emails in URLs end up in browser history and
+  server access logs, so a first step would be sending it in a header
+  (`X-Customer-Email`). The proper solution is authentication: the customer logs in and
+  calls `GET /me/orders`, with their identity taken from the token instead of the request.
+  - Customers are identified only by email, sent as a query parameter. This scopes their
+  data, but it isn't authentication: anyone who knows a customer's email can see their
+  orders.
