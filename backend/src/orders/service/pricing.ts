@@ -1,36 +1,7 @@
-import type { Prisma, Product } from "../generated/prisma/client";
+import { ValidationError } from "../../lib/errors";
+import type { CustomerWithCoupons, OrderItemInput, PricedLine, PricingProduct, PricingResult } from "./types";
 
-export type CustomerWithCoupons = Prisma.CustomerGetPayload<{
-  include: { coupons: true };
-}>;
-
-export type OrderItemInput = {
-  productId: string;
-  quantity: number; 
-};
-
-export type PricingProduct = Pick<
-  Product,
-  "id" | "category" | "priceGbpMinor" | "priceEurMinor"
->;
-
-export type PricedLine = {
-  productId: string;
-  quantity: number;
-  unitPriceMinor: number;
-  lineTotalMinor: number; // unitPriceMinor × quantity
-};
-
-export type PricingResult = {
-  lines: PricedLine[];
-  subtotalMinor: number;
-  discountMinor: number;
-  vatRate: number; // 20 or 23
-  vatMinor: number;
-  totalMinor: number;
-};
-
-export class PricingError extends Error {}
+export class PricingError extends ValidationError {}
 
 const VAT_RATES: Record<CustomerWithCoupons["deliveryCountry"], number> = {
   GB: 20,

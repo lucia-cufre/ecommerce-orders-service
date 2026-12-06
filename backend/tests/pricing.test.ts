@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   calculatePricing,
   PricingError,
-  type CustomerWithCoupons,
-  type PricingProduct,
-} from "../src/orders/pricing";
+} from "../src/orders/service/pricing";
+import type { CustomerWithCoupons, PricingProduct } from "../src/orders/service/types";
 
 // ---------- Helpers ----------
 
