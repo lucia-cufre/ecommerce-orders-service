@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums ----------
+
+enum Country {
+  GB
+  IE
+}
+
+enum Currency {
+  GBP
+  EUR
+}
+
+enum ProductCategory {
+  furniture
+  electronics
+}
+
+enum OrderStatus {
+  created
+  confirmed
+  cancelled
+  refunded
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  expired
+  refund_pending
+  refunded
+}
+
+enum PaymentAttemptStatus {
+  success
+  failed
+}
+
+enum RefundStatus {
+  pending
+  succeeded
+  failed
+}
+
+enum OutboxStatus {
+  pending
+  sent
+  failed
+}
+
+// ---------- Existing data (seed) ----------
+
+model Customer {
+  id                   String   @id
+  name                 String
+  email                String   @unique
+  deliveryCountry      Country  @map("delivery_country")
+  orderCurrency        Currency @map("order_currency")
+  completedOrdersCount Int      @default(0) @map("completed_orders_count")
+  abandonedOrdersCount Int      @default(0) @map("abandoned_orders_count")
+
+  coupons DiscountCoupon[]
+  orders  Order[]
+
+  @@map("customers")
+}
+
+model DiscountCoupon {
+  id                 String           @id @default(uuid()) @db.Uuid
+  customerId         String           @map("customer_id")
+  code               String
+  expired            Boolean
+  discountPercentage Int              @map("discount_percentage")
+  category           ProductCategory? // null = applies to all products
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@unique([customerId, code])
+  @@map("discount_coupons")
+}
+
+model Product {
+  id                         String           @id
+  name                       String
+  shortDescription           String?          @map("short_description")
+  inStock                    Int              @map("in_stock")
+  allowSellingWhenOutOfStock Boolean          @map("allow_selling_when_out_of_stock")
+  category                   ProductCategory?
+  priceGbpMinor              Int?             @map("price_gbp_minor")
+  priceEurMinor              Int?             @map("price_eur_minor")
+
+  orderItems OrderItem[]
+
+  @@map("products")
+}
+
+// ---------- Orders module ----------
+
+model Order {
+  id              String   @id @default(uuid()) @db.Uuid
+  customerId      String   @map("customer_id")
+  deliveryCountry Country  @map("delivery_country")
+  currency        Currency
+  couponCode      String?  @map("coupon_code") // copied, no FK on purpose
+
+  subtotalMinor Int @map("subtotal_minor") // sum of line totals, before discount
+  discountMinor Int @default(0) @map("discount_minor")
+  vatRate       Int @map("vat_rate") // percentage: 20 (GB) | 23 (IE)
+  vatMinor      Int @map("vat_minor")
+  totalMinor    Int @map("total_minor") // subtotal - discount + VAT
+
+  orderStatus   OrderStatus   @default(created) @map("order_status")
+  paymentStatus PaymentStatus @default(pending) @map("payment_status")
+
+  expiresAt  DateTime  @map("expires_at") // createdAt + 10 minutes
+  paidAt     DateTime? @map("paid_at")
+  refundedAt DateTime? @map("refunded_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  customer     Customer         @relation(fields: [customerId], references: [id])
+  items        OrderItem[]
+  payments     PaymentAttempt[]
+  refund       Refund?
+  outboxEvents OutboxEvent[]
+
+  @@index([paymentStatus, expiresAt]) // expiration job
+  @@index([customerId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String @id @default(uuid()) @db.Uuid
+  orderId        String @map("order_id") @db.Uuid
+  productId      String @map("product_id")
+  quantity       Int
+  unitPriceMinor Int    @map("unit_price_minor") // copied from the product
+  lineTotalMinor Int    @map("line_total_minor") // unitPriceMinor x quantity
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@map("order_items")
+}
+
+model PaymentAttempt {
+  id        String               @id @default(uuid()) @db.Uuid
+  orderId   String               @map("order_id") @db.Uuid
+  status    PaymentAttemptStatus
+  createdAt DateTime             @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("payment_attempts")
+}
+
+model Refund {
+  id          String       @id @default(uuid()) @db.Uuid
+  orderId     String       @unique @map("order_id") @db.Uuid // full refunds only: one per order
+  status      RefundStatus @default(pending)
+  amountMinor Int          @map("amount_minor") // always the order total
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("refunds")
+}
+
+model OutboxEvent {
+  id            String       @id @default(uuid()) @db.Uuid
+  orderId       String       @map("order_id") @db.Uuid
+  eventType     String       @map("event_type") // e.g. order_confirmation_email
+  payload       Json         @db.JsonB // everything the email needs
+  status        OutboxStatus @default(pending)
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now()) @map("next_attempt_at")
+  lastError     String?      @map("last_error")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  processedAt   DateTime?    @map("processed_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([status, nextAttemptAt]) // outbox worker
+  @@map("outbox_events")
+}
