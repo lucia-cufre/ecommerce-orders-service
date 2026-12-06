@@ -1,4 +1,4 @@
-import type { Prisma, Product } from "../generated/prisma/client";
+import type { Prisma, Product, RefundStatus } from "../generated/prisma/client";
 
 export type CustomerWithCoupons = Prisma.CustomerGetPayload<{
   include: { coupons: true };
@@ -33,5 +33,5 @@ export type PricingResult = {
 export type OrderForActions = {
   paymentStatus: string;
   expiresAt: Date;
-  refund: { status: string } | null;
+  refund: { status: RefundStatus } | null;
 };

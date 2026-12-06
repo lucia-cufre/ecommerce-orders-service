@@ -3,6 +3,7 @@ import { prisma } from "../../lib/prisma";
 import type { OrderForActions, PricedLine } from "../types";
 import {  buildDates, buildItems, buildPricing, buildRefund, orderDetailsInclude } from "./utils/mappers";
 import { calculatePricing } from "./pricing";
+import { isPayable } from "./utils/util";
 
 export const PAYMENT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -96,12 +97,6 @@ export async function getCustomerOrder(id: string, email: string) {
     dates: buildDates(order),
     availableActions: getCustomerActions(order),
   };
-}
-
-// Checks expiresAt too, so an order past its 10 minutes doesn't offer "pay"
-// even if the expiration job hasn't marked it yet.
-function isPayable(order: OrderForActions) {
-  return order.paymentStatus === "pending" && order.expiresAt > new Date();
 }
 
 // Customer: pay or cancel while pending, request a refund once paid

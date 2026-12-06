@@ -45,7 +45,9 @@ enum PaymentAttemptStatus {
 }
 
 enum RefundStatus {
-  pending
+  requested
+  approved
+  rejected
   succeeded
   failed
 }
@@ -165,7 +167,7 @@ model PaymentAttempt {
 model Refund {
   id          String       @id @default(uuid()) @db.Uuid
   orderId     String       @unique @map("order_id") @db.Uuid // full refunds only: one per order
-  status      RefundStatus @default(pending)
+  status      RefundStatus
   amountMinor Int          @map("amount_minor") // always the order total
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")

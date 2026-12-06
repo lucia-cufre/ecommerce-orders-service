@@ -35,10 +35,6 @@ export const listOrdersDataSchema = z.object({
 
 export type ListOrdersData = z.infer<typeof listOrdersDataSchema>;
 
-// Customer: same filters, but email is required
-export const customerOrdersDataSchema = listOrdersDataSchema.extend({
-  email: z.string().trim().toLowerCase().email(),
-});
 
 // ---------- Order details ----------
 

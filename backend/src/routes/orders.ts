@@ -1,8 +1,8 @@
-import { Router, type Request, type Response } from "express";
+import { Router } from "express";
 import { createOrder, getCustomerOrder } from "../service/orders/customer";
 import {
   createOrderSchema,
-  customerOrdersDataSchema,
+  customerEmailSchema,
   orderIdSchema,
 } from "../service/orders/utils/schemas";
 import { NotFoundError } from "../lib/errors";
@@ -27,21 +27,8 @@ ordersRoute.post("/", async (req, res) => {
   res.status(201).json(order);
 });
 
-ordersRoute.get("/", async (req, res) => {
-  const query = customerOrdersDataSchema.safeParse(req.query);
-  if (!query.success) {
-    res
-      .status(400)
-      .json({ error: "Invalid query", details: query.error.flatten() });
-    return;
-  }
-
-  const ordersByCustomer = await getAllOrdersForManagement(query.data);
-  res.status(200).json(ordersByCustomer);
-});
-
 ordersRoute.get("/:id", async (req, res) => {
-  const query = customerOrdersDataSchema.safeParse(req.query);
+  const query = customerEmailSchema.safeParse(req.query);
   if (!query.success) {
     res
       .status(400)
