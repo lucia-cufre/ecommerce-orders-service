@@ -1,6 +1,7 @@
 import { ConflictError, NotFoundError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
-import type { PricedLine } from "../types";
+import type { OrderForActions, PricedLine } from "../types";
+import {  buildDates, buildItems, buildPricing, buildRefund, orderDetailsInclude } from "./utils/mappers";
 import { calculatePricing } from "./pricing";
 
 export const PAYMENT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
@@ -73,3 +74,44 @@ export async function createOrder(
     });
   });
 }
+
+export async function getCustomerOrder(id: string, email: string) {
+  const order = await prisma.order.findFirst({
+    where: { id, customer: { email } },
+    include: orderDetailsInclude,
+  });
+
+  if (!order) {
+    throw new NotFoundError(`Order not found: ${id}`);
+  }
+
+  return {
+    id: order.id,
+    deliveryCountry: order.deliveryCountry,
+    orderStatus: order.orderStatus,
+    paymentStatus: order.paymentStatus,
+    items: buildItems(order),
+    pricing: buildPricing(order),
+    refund: buildRefund(order),
+    dates: buildDates(order),
+    availableActions: getCustomerActions(order),
+  };
+}
+
+// Checks expiresAt too, so an order past its 10 minutes doesn't offer "pay"
+// even if the expiration job hasn't marked it yet.
+function isPayable(order: OrderForActions) {
+  return order.paymentStatus === "pending" && order.expiresAt > new Date();
+}
+
+// Customer: pay or cancel while pending, request a refund once paid
+function getCustomerActions(order: OrderForActions) {
+  if (isPayable(order)) {
+    return ["pay", "cancel"];
+  }
+  if (order.paymentStatus === "paid" && !order.refund) {
+    return ["request_refund"];
+  }
+  return [];
+}
+

@@ -1,6 +1,12 @@
 import { Router, type Request, type Response } from "express";
-import { createOrder } from "../service/orders";
-import { createOrderSchema } from "../service/orders/schemas";
+import { createOrder, getCustomerOrder } from "../service/orders/customer";
+import {
+  createOrderSchema,
+  customerOrdersDataSchema,
+  orderIdSchema,
+} from "../service/orders/utils/schemas";
+import { NotFoundError } from "../lib/errors";
+import { getAllOrdersForManagement } from "../service/orders/management";
 const ordersRoute = Router();
 
 ordersRoute.post("/", async (req, res) => {
@@ -17,8 +23,40 @@ ordersRoute.post("/", async (req, res) => {
     result.data.items,
     result.data.couponCode,
   );
-  
+
   res.status(201).json(order);
+});
+
+ordersRoute.get("/", async (req, res) => {
+  const query = customerOrdersDataSchema.safeParse(req.query);
+  if (!query.success) {
+    res
+      .status(400)
+      .json({ error: "Invalid query", details: query.error.flatten() });
+    return;
+  }
+
+  const ordersByCustomer = await getAllOrdersForManagement(query.data);
+  res.status(200).json(ordersByCustomer);
+});
+
+ordersRoute.get("/:id", async (req, res) => {
+  const query = customerOrdersDataSchema.safeParse(req.query);
+  if (!query.success) {
+    res
+      .status(400)
+      .json({ error: "Email is required", details: query.error.flatten() });
+    return;
+  }
+
+  const id = orderIdSchema.safeParse(req.params.id);
+  if (!id.success) {
+    throw new NotFoundError(`Order not found: ${req.params.id}`);
+  }
+
+  const order = await getCustomerOrder(id.data, query.data.email);
+
+  res.status(200).json(order);
 });
 
 export default ordersRoute;

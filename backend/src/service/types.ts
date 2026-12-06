@@ -29,3 +29,9 @@ export type PricingResult = {
   vatMinor: number;
   totalMinor: number;
 };
+
+export type OrderForActions = {
+  paymentStatus: string;
+  expiresAt: Date;
+  refund: { status: string } | null;
+};
