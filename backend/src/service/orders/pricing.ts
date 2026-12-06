@@ -1,5 +1,5 @@
 import { ValidationError } from "../../lib/errors";
-import type { CustomerWithCoupons, OrderItemInput, PricedLine, PricingProduct, PricingResult } from "./types";
+import type { CustomerWithCoupons, OrderItemInput, PricedLine, PricingProduct, PricingResult } from "../types";
 
 export class PricingError extends ValidationError {}
 

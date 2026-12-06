@@ -1,4 +1,4 @@
-import type { Prisma, Product } from "../../generated/prisma/client";
+import type { Prisma, Product } from "../generated/prisma/client";
 
 export type CustomerWithCoupons = Prisma.CustomerGetPayload<{
   include: { coupons: true };
