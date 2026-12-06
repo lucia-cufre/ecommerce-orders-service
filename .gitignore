@@ -19,3 +19,6 @@ npm-debug.log*
 
 # Prisma generated client
 backend/src/generated/
+
+# OS
+.DS_Store
