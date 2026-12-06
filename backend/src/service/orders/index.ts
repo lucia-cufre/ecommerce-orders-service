@@ -1,4 +1,4 @@
-import { ConflictError } from "../../lib/errors";
+import { ConflictError, NotFoundError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
 import type { PricedLine } from "../types";
 import { calculatePricing } from "./pricing";
@@ -16,7 +16,7 @@ export async function createOrder(
       include: { coupons: true },
     });
     if (!customer) {
-      throw new Error(`Customer not found: ${email}`);
+      throw new NotFoundError(`Customer not found: ${email}`);
     }
     const productIds = items.map((item) => item.productId);
     const products = await tx.product.findMany({
