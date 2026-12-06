@@ -82,3 +82,6 @@ Business rules that weren't fully defined in the requirements, and the decisions
 - Customers, products and coupons keep the string IDs from the provided data.
 - New records (orders, items, payments, refunds, outbox events) use UUIDs, which can't
   be guessed. This matters because there is no authentication.
+
+
+  When allowSellingWhenOutOfStock is true, stock is still decremented and can go below zero; a negative value represents units on backorder.
