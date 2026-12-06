@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-// ---------- Create order ----------
-
 export const createOrderSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   couponCode: z.string().trim().min(1).optional(),
@@ -21,8 +19,6 @@ export const createOrderSchema = z.object({
 
 export type CreateOrderBody = z.infer<typeof createOrderSchema>;
 
-// ---------- List orders ----------
-
 // Management: all filters optional
 export const listOrdersDataSchema = z.object({
   email: z.string().trim().toLowerCase().email().optional(),
@@ -35,11 +31,12 @@ export const listOrdersDataSchema = z.object({
 
 export type ListOrdersData = z.infer<typeof listOrdersDataSchema>;
 
-
-// ---------- Order details ----------
-
 export const customerEmailSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
 });
+
+export const customerOrdersDataSchema = listOrdersDataSchema.extend(
+  customerEmailSchema.shape,
+);
 
 export const orderIdSchema = z.string().uuid();

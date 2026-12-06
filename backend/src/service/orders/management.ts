@@ -35,17 +35,19 @@ export async function getAllOrdersForManagement(data: ListOrdersData) {
     prisma.order.count({ where }),
   ]);
 
+  const mapData = orders.map((order) => ({
+    id: order.id,
+    customerEmail: order.customer.email,
+    productsCount: order._count.items,
+    totalMinor: order.totalMinor,
+    currency: order.currency,
+    orderStatus: order.orderStatus,
+    paymentStatus: order.paymentStatus,
+    createdAt: order.createdAt,
+  }));
+
   return {
-    data: orders.map((order) => ({
-      id: order.id,
-      customerEmail: order.customer.email,
-      productsCount: order._count.items,
-      totalMinor: order.totalMinor,
-      currency: order.currency,
-      orderStatus: order.orderStatus,
-      paymentStatus: order.paymentStatus,
-      createdAt: order.createdAt,
-    })),
+    data: mapData,
     pagination: { page, pageSize, total },
   };
 }

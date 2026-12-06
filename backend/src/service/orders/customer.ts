@@ -1,9 +1,17 @@
 import { ConflictError, NotFoundError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
 import type { OrderForActions, PricedLine } from "../types";
-import {  buildDates, buildItems, buildPricing, buildRefund, orderDetailsInclude } from "./utils/mappers";
+import {
+  buildDates,
+  buildItems,
+  buildPricing,
+  buildRefund,
+  orderDetailsInclude,
+} from "./utils/mappers";
 import { calculatePricing } from "./pricing";
 import { isPayable } from "./utils/util";
+import type { Prisma } from "../../generated/prisma/client";
+import type { ListOrdersData } from "./utils/schemas";
 
 export const PAYMENT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -99,6 +107,41 @@ export async function getCustomerOrder(id: string, email: string) {
   };
 }
 
+export async function getCustomerOrders(email: string, data: ListOrdersData) {
+  const { paymentStatus, page, pageSize } = data;
+
+  const where: Prisma.OrderWhereInput = {
+    customer: { email },
+    ...(paymentStatus && { paymentStatus }),
+  };
+
+  const [orders, total] = await prisma.$transaction([
+    prisma.order.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      include: { _count: { select: { items: true } } },
+    }),
+    prisma.order.count({ where }),
+  ]);
+
+  const mapData = orders.map((order) => ({
+    id: order.id,
+    productsCount: order._count.items,
+    totalMinor: order.totalMinor,
+    currency: order.currency,
+    orderStatus: order.orderStatus,
+    paymentStatus: order.paymentStatus,
+    createdAt: order.createdAt,
+  }));
+
+  return {
+    data: mapData,
+    pagination: { page, pageSize, total },
+  };
+}
+
 // Customer: pay or cancel while pending, request a refund once paid
 function getCustomerActions(order: OrderForActions) {
   if (isPayable(order)) {
@@ -109,4 +152,3 @@ function getCustomerActions(order: OrderForActions) {
   }
   return [];
 }
-
