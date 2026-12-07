@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+export function validationErrorDetails(error: z.ZodError) {
+  return z.flattenError(error);
+}
+
 export const createOrderSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   couponCode: z.string().trim().min(1).optional(),
@@ -40,3 +44,8 @@ export const customerOrdersDataSchema = listOrdersDataSchema.extend(
 );
 
 export const orderIdSchema = z.string().uuid();
+
+// Simulated payment: the client chooses whether the attempt succeeds or fails
+export const paymentBodySchema = z.object({
+  success: z.boolean(),
+});

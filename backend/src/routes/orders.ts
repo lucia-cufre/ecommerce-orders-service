@@ -1,12 +1,19 @@
 import { Router } from "express";
-import { createOrder, getCustomerOrder, getCustomerOrders } from "../service/orders/customer";
+import {
+  createOrder,
+  getCustomerOrder,
+  getCustomerOrders,
+} from "../service/orders/customer";
 import {
   createOrderSchema,
   customerEmailSchema,
   customerOrdersDataSchema,
   orderIdSchema,
+  validationErrorDetails,
 } from "../service/orders/utils/schemas";
 import { NotFoundError } from "../lib/errors";
+import { payOrder } from "../service/orders/payment";
+import { paymentBodySchema } from "../service/orders/utils/schemas";
 
 const ordersRoute = Router();
 
@@ -15,7 +22,7 @@ ordersRoute.post("/", async (req, res) => {
   if (!result.success) {
     res
       .status(400)
-      .json({ error: "Invalid request", details: result.error.flatten() });
+      .json({ error: "Invalid request", details: validationErrorDetails(result.error) });
     return;
   }
 
@@ -28,12 +35,41 @@ ordersRoute.post("/", async (req, res) => {
   res.status(201).json(order);
 });
 
+ordersRoute.post("/:id/payments", async (req, res) => {
+  const query = customerEmailSchema.safeParse(req.query);
+  if (!query.success) {
+    res
+      .status(400)
+      .json({ error: "Email is required", details: validationErrorDetails(query.error) });
+    return;
+  }
+
+  const id = orderIdSchema.safeParse(req.params.id);
+  if (!id.success) {
+    throw new NotFoundError(`Order not found: ${req.params.id}`);
+  }
+
+  const body = paymentBodySchema.safeParse(req.body);
+  if (!body.success) {
+    res
+      .status(400)
+      .json({ error: "Invalid request", details: validationErrorDetails(body.error) });
+    return;
+  }
+
+  const result = await payOrder(id.data, query.data.email, body.data.success);
+  const order = await getCustomerOrder(id.data, query.data.email);
+
+  // 402 Payment Required for a failed attempt; the order is still payable
+  res.status(result === "success" ? 200 : 402).json({ result, order });
+});
+
 ordersRoute.get("/", async (req, res) => {
   const query = customerOrdersDataSchema.safeParse(req.query);
   if (!query.success) {
     res
       .status(400)
-      .json({ error: "Invalid query", details: query.error.flatten() });
+      .json({ error: "Invalid query", details: validationErrorDetails(query.error) });
     return;
   }
 
@@ -47,7 +83,7 @@ ordersRoute.get("/:id", async (req, res) => {
   if (!query.success) {
     res
       .status(400)
-      .json({ error: "Email is required", details: query.error.flatten() });
+      .json({ error: "Email is required", details: validationErrorDetails(query.error) });
     return;
   }
 

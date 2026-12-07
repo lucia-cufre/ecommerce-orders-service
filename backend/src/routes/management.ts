@@ -3,6 +3,7 @@ import { NotFoundError } from "../lib/errors";
 import {
   listOrdersDataSchema,
   orderIdSchema,
+  validationErrorDetails,
 } from "../service/orders/utils/schemas";
 import {
   getAllOrdersForManagement,
@@ -19,7 +20,7 @@ managementRoute.get("/orders", async (req, res) => {
   if (!query.success) {
     res
       .status(400)
-      .json({ error: "Invalid query", details: query.error.flatten() });
+      .json({ error: "Invalid query", details: validationErrorDetails(query.error) });
     return;
   }
 
