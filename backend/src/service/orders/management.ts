@@ -79,9 +79,6 @@ export async function getOrderForManagement(id: string) {
 }
 
 function getManagementActions(order: OrderForActions) {
-  if (isPayable(order)) {
-    return ["cancel"];
-  }
   if (order.refund?.status === "requested") {
     return ["approve_refund", "reject_refund"];
   }

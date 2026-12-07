@@ -8,7 +8,7 @@ CREATE TYPE "Currency" AS ENUM ('GBP', 'EUR');
 CREATE TYPE "ProductCategory" AS ENUM ('furniture', 'electronics');
 
 -- CreateEnum
-CREATE TYPE "OrderStatus" AS ENUM ('created', 'confirmed', 'cancelled', 'refunded');
+CREATE TYPE "OrderStatus" AS ENUM ('created', 'confirmed', 'expired', 'refunded');
 
 -- CreateEnum
 CREATE TYPE "PaymentStatus" AS ENUM ('pending', 'paid', 'expired', 'refund_pending', 'refunded');

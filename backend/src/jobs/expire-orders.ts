@@ -7,7 +7,7 @@ export async function expireOrders() {
     // Only orders still pending and past expiresAt are changed, so a payment that got there first is never overwritten.
     const orders = await tx.order.updateManyAndReturn({
       where: { paymentStatus: "pending", expiresAt: { lte: new Date() } },
-      data: { paymentStatus: "expired", orderStatus: "cancelled" },
+      data: { paymentStatus: "expired", orderStatus: "expired" },
       select: { id: true, customerId: true },
     });
 

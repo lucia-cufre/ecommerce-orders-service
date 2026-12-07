@@ -142,10 +142,10 @@ export async function getCustomerOrders(email: string, data: ListOrdersData) {
   };
 }
 
-// Customer: pay or cancel while pending, request a refund once paid
+// Customer: pay while pending, request a refund once paid
 function getCustomerActions(order: OrderForActions) {
   if (isPayable(order)) {
-    return ["pay", "cancel"];
+    return ["pay"];
   }
   if (order.paymentStatus === "paid" && !order.refund) {
     return ["request_refund"];
