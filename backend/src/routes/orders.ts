@@ -14,6 +14,7 @@ import {
 import { NotFoundError } from "../lib/errors";
 import { payOrder } from "../service/orders/payment";
 import { paymentBodySchema } from "../service/orders/utils/schemas";
+import { requestRefund } from "../service/orders/refund";
 
 const ordersRoute = Router();
 
@@ -62,6 +63,24 @@ ordersRoute.post("/:id/payments", async (req, res) => {
 
   // 402 Payment Required for a failed attempt; the order is still payable
   res.status(result === "success" ? 200 : 402).json({ result, order });
+});
+
+ordersRoute.post("/:id/refund", async (req, res) => {
+  const query = customerEmailSchema.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ error: "Email is required", details: validationErrorDetails(query.error) });
+    return;
+  }
+
+  const id = orderIdSchema.safeParse(req.params.id);
+  if (!id.success) {
+    throw new NotFoundError(`Order not found: ${req.params.id}`);
+  }
+
+  await requestRefund(id.data, query.data.email);
+  const order = await getCustomerOrder(id.data, query.data.email);
+  
+  res.status(200).json(order);
 });
 
 ordersRoute.get("/", async (req, res) => {
