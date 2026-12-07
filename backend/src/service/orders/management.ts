@@ -12,12 +12,12 @@ import {
   orderDetailsInclude,
 } from "./utils/mappers";
 import type { ListOrdersData } from "./utils/schemas";
-import { isPayable } from "./utils/util";
 
 export async function getAllOrdersForManagement(data: ListOrdersData) {
-  const { paymentStatus, page, pageSize } = data;
+  const { email, paymentStatus, page, pageSize } = data;
 
   const where: Prisma.OrderWhereInput = {
+    ...(email && { customer: { email } }),
     ...(paymentStatus && { paymentStatus }),
   };
 
