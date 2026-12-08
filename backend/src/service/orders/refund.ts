@@ -44,3 +44,47 @@ export async function requestRefund(orderId: string, email: string) {
     return getCustomerOrder(orderId, email);
   });
 }
+
+// Management approves a requested refund. The worker processes it afterwards.
+export async function approveRefund(orderId: string) {
+  try {
+    await prisma.refund.update({
+      where: { orderId, status: "requested" },
+      data: { status: "approved" },
+    });
+    return getOrderForManagement(orderId);
+  } catch (error) {
+    if (isRecordNotFound(error)) {
+      throw new ConflictError(
+        `Order ${orderId} has no refund waiting for approval`,
+      );
+    }
+    throw error;
+  }
+}
+
+// Management rejects a requested refund. The order goes back to paid.
+export async function rejectRefund(orderId: string) {
+  return await prisma.$transaction(async (tx) => {
+    try {
+      await tx.refund.update({
+        where: { orderId, status: "requested" },
+        data: { status: "rejected" },
+      });
+    } catch (error) {
+      if (isRecordNotFound(error)) {
+        throw new ConflictError(
+          `Order ${orderId} has no refund waiting for approval`,
+        );
+      }
+      throw error;
+    }
+
+    await tx.order.update({
+      where: { id: orderId },
+      data: { paymentStatus: "paid" },
+    });
+
+    return getOrderForManagement(orderId);
+  });
+}
