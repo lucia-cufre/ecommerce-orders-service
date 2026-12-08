@@ -15,7 +15,7 @@ export async function processOutbox() {
       // some rows, this one skips them instead of waiting or sending duplicates.
       const rows = await tx.$queryRaw<{ id: string }[]>`
         SELECT id FROM outbox_events
-        WHERE status = 'pending' next_attempt_at <= (now() AT TIME ZONE 'UTC')
+        WHERE status = 'pending' AND next_attempt_at <= (now() AT TIME ZONE 'UTC')
         ORDER BY created_at
         LIMIT ${BATCH_SIZE}
         FOR UPDATE SKIP LOCKED
