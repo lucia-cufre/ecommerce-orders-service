@@ -9,7 +9,7 @@ import { getOrderForManagement } from "./management";
 
 // The customer requests a full refund of a paid order. Management approves or rejects it later.
 export async function requestRefund(orderId: string, email: string) {
-  return await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     const order = await tx.order.findFirst({
       where: { id: orderId, customer: { email } },
     });
@@ -40,9 +40,9 @@ export async function requestRefund(orderId: string, email: string) {
         amountMinor: order.totalMinor, // full refund only
       },
     });
-
-    return getCustomerOrder(orderId, email);
   });
+
+  return getCustomerOrder(orderId, email);
 }
 
 // Management approves a requested refund. The worker processes it afterwards.
@@ -65,7 +65,7 @@ export async function approveRefund(orderId: string) {
 
 // Management rejects a requested refund. The order goes back to paid.
 export async function rejectRefund(orderId: string) {
-  return await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     try {
       await tx.refund.update({
         where: { orderId, status: "requested" },
@@ -84,14 +84,14 @@ export async function rejectRefund(orderId: string) {
       where: { id: orderId },
       data: { paymentStatus: "paid" },
     });
-
-    return getOrderForManagement(orderId);
   });
+
+  return getOrderForManagement(orderId);
 }
 
 // Management retries a refund the provider couldn't process. The worker picks it up again.
 export async function retryRefund(orderId: string) {
-  return await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     try {
       await tx.refund.update({
         where: { orderId, status: "failed" },
@@ -111,7 +111,7 @@ export async function retryRefund(orderId: string) {
       where: { id: orderId },
       data: { paymentStatus: "refund_pending" },
     });
-
-    return getOrderForManagement(orderId);
   });
+
+  return getOrderForManagement(orderId);
 }
