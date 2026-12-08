@@ -77,10 +77,9 @@ ordersRoute.post("/:id/refund", async (req, res) => {
     throw new NotFoundError(`Order not found: ${req.params.id}`);
   }
 
-  await requestRefund(id.data, query.data.email);
-  const order = await getCustomerOrder(id.data, query.data.email);
+  const refundRequest = await requestRefund(id.data, query.data.email);
   
-  res.status(200).json(order);
+  res.status(200).json(refundRequest);
 });
 
 ordersRoute.get("/", async (req, res) => {
