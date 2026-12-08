@@ -1,4 +1,8 @@
-import { ConflictError, NotFoundError } from "../../lib/errors";
+import {
+  ConflictError,
+  isRecordNotFound,
+  NotFoundError,
+} from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
 import { isPayable } from "./utils/util";
 
@@ -41,12 +45,20 @@ export async function payOrder(
     // Successful attempt: mark the order as paid, but only if it's still pending and not expired.
     // If the expiration job or another payment got there first, no rows are updated.
     const now = new Date();
-    const { count } = await tx.order.updateMany({
-      where: { id: orderId, paymentStatus: "pending", expiresAt: { gt: now } },
-      data: { paymentStatus: "paid", orderStatus: "confirmed", paidAt: now },
-    });
-    if (count === 0) {
-      throw new ConflictError(`Order ${orderId} can no longer be paid`);
+    try {
+      await tx.order.update({
+        where: {
+          id: orderId,
+          paymentStatus: "pending",
+          expiresAt: { gt: now },
+        },
+        data: { paymentStatus: "paid", orderStatus: "confirmed", paidAt: now },
+      });
+    } catch (error) {
+      if (isRecordNotFound(error)) {
+        throw new ConflictError(`Order ${orderId} can no longer be paid`);
+      }
+      throw error;
     }
 
     await tx.paymentAttempt.create({

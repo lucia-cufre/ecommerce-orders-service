@@ -1,4 +1,8 @@
-import { ConflictError, NotFoundError } from "../../lib/errors";
+import {
+  ConflictError,
+  isRecordNotFound,
+  NotFoundError,
+} from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
 import type { OrderForActions, PricedLine } from "../types";
 import {
@@ -48,12 +52,16 @@ export async function createOrder(
       }
 
       // Only decrement if there is enough stock (atomic check + update)
-      const { count } = await tx.product.updateMany({
-        where: { id: product.id, inStock: { gte: item.quantity } },
-        data: { inStock: { decrement: item.quantity } },
-      });
-      if (count === 0) {
-        throw new ConflictError(`Not enough stock for ${product.name}`);
+      try {
+        await tx.product.update({
+          where: { id: product.id, inStock: { gte: item.quantity } },
+          data: { inStock: { decrement: item.quantity } },
+        });
+      } catch (error) {
+        if (isRecordNotFound(error)) {
+          throw new ConflictError(`Not enough stock for ${product.name}`);
+        }
+        throw error;
       }
     }
 
