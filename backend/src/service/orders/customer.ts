@@ -39,7 +39,13 @@ export async function createOrder(
 
     const pricing = calculatePricing(customer, items, products, couponCode);
 
-    for (const item of items) {
+    // Lock products in a fixed order (by id), so two orders with the same products
+    // in a different order can't deadlock each other.
+    const itemsInLockOrder = [...items].sort((a, b) =>
+      a.productId.localeCompare(b.productId),
+    );
+
+    for (const item of itemsInLockOrder) {
       const product = products.find((p) => p.id === item.productId)!;
 
       if (product.allowSellingWhenOutOfStock) {
