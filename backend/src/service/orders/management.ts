@@ -82,5 +82,8 @@ function getManagementActions(order: OrderForActions) {
   if (order.refund?.status === "requested") {
     return ["approve_refund", "reject_refund"];
   }
+  if (order.refund?.status === "failed") {
+    return ["retry_refund"];
+  }
   return [];
 }

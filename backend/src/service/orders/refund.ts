@@ -88,3 +88,30 @@ export async function rejectRefund(orderId: string) {
     return getOrderForManagement(orderId);
   });
 }
+
+// Management retries a refund the provider couldn't process. The worker picks it up again.
+export async function retryRefund(orderId: string) {
+  return await prisma.$transaction(async (tx) => {
+    try {
+      await tx.refund.update({
+        where: { orderId, status: "failed" },
+        data: { status: "approved" },
+      });
+    } catch (error) {
+      if (isRecordNotFound(error)) {
+        throw new ConflictError(
+          `Order ${orderId} has no failed refund to retry`,
+        );
+      }
+      throw error;
+    }
+
+    // Back to refund_pending while the worker processes it again
+    await tx.order.update({
+      where: { id: orderId },
+      data: { paymentStatus: "refund_pending" },
+    });
+
+    return getOrderForManagement(orderId);
+  });
+}

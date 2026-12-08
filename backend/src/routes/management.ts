@@ -9,7 +9,11 @@ import {
   getAllOrdersForManagement,
   getOrderForManagement,
 } from "../service/orders/management";
-import { approveRefund, rejectRefund } from "../service/orders/refund";
+import {
+  approveRefund,
+  rejectRefund,
+  retryRefund,
+} from "../service/orders/refund";
 
 // No authentication in this assessment.
 // In production, these routes would require admin authentication.
@@ -21,7 +25,10 @@ managementRoute.get("/orders", async (req, res) => {
   if (!query.success) {
     res
       .status(400)
-      .json({ error: "Invalid query", details: validationErrorDetails(query.error) });
+      .json({
+        error: "Invalid query",
+        details: validationErrorDetails(query.error),
+      });
     return;
   }
 
@@ -61,6 +68,16 @@ managementRoute.post("/orders/:id/refund/reject", async (req, res) => {
 
   const rejectedOrder = await rejectRefund(id.data);
   res.status(200).json(rejectedOrder);
+});
+
+managementRoute.post("/orders/:id/refund/retry", async (req, res) => {
+  const id = orderIdSchema.safeParse(req.params.id);
+  if (!id.success) {
+    throw new NotFoundError(`Order not found: ${req.params.id}`);
+  }
+
+  const retryOrderRefund = await retryRefund(id.data);
+  res.status(200).json(retryOrderRefund);
 });
 
 export default managementRoute;
