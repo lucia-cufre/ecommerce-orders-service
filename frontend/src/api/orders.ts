@@ -13,8 +13,8 @@ export const createOrder = (
     body: JSON.stringify({ email, items, couponCode: couponCode || undefined }),
   });
 
-export const getMyOrders = (email: string) =>
-  request<OrderList>(`/orders?${withEmail(email)}`);
+export const getMyOrders = (email: string, page = 1) =>
+  request<OrderList>(`/orders?${withEmail(email)}&page=${page}`);
 
 export const getMyOrder = (id: string, email: string) =>
   request<OrderDetails>(`/orders/${id}?${withEmail(email)}`);

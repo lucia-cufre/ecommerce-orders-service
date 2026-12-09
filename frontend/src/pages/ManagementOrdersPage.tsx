@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   ApiError,
   formatMoney,
   formatStatus,
   getAllOrders,
-  type OrderSummary,
+  type OrderList,
 } from "../api";
+import Pagination from "../components/Pagination";
 
 const PAYMENT_STATUSES = [
   "pending",
@@ -22,34 +23,76 @@ const formatDate = (date: string) =>
     timeStyle: "short",
   });
 
-// Management: every order, with a filter by payment status.
+// Management: every order, with filters by payment status and customer email.
 // No authentication in this assessment; in production this page would require an admin login.
 export default function ManagementOrdersPage() {
   const [paymentStatus, setPaymentStatus] = useState("");
-  const [orders, setOrders] = useState<OrderSummary[] | null>(null);
+  // The input changes on every key; the filter only when the form is submitted
+  const [emailInput, setEmailInput] = useState("");
+  const [email, setEmail] = useState("");
+  const [page, setPage] = useState(1);
+  const [list, setList] = useState<OrderList | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Changing this number reloads the list (Refresh button)
   const [reloadKey, setReloadKey] = useState(0);
+  // True while a Refresh is running, to show the spinner on the button
+  const [refreshing, setRefreshing] = useState(false);
 
-  // Load the orders whenever the filter changes or a reload is requested
+  // Load the orders whenever a filter or the page changes, or a reload is requested
   useEffect(() => {
     let cancelled = false; // ignore the answer if the filter changed meanwhile
-    getAllOrders(paymentStatus || undefined)
-      .then((list) => {
+    getAllOrders({ paymentStatus, email, page })
+      .then((loaded) => {
         if (cancelled) return;
-        setOrders(list.data);
+        setList(loaded);
         setError(null);
+        setRefreshing(false);
       })
       .catch((err) => {
         if (cancelled) return;
         setError(
           err instanceof ApiError ? err.message : "Couldn't load the orders.",
         );
+        setRefreshing(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [paymentStatus, reloadKey]);
+  }, [paymentStatus, email, page, reloadKey]);
+
+  // Any filter change goes back to the first page
+  function changeStatus(status: string) {
+    setList(null);
+    setPage(1);
+    setPaymentStatus(status);
+  }
+
+  function searchEmail(event: FormEvent) {
+    event.preventDefault();
+    setList(null);
+    setPage(1);
+    setEmail(emailInput.trim().toLowerCase());
+  }
+
+  function clearEmail() {
+    setEmailInput("");
+    if (!email) return;
+    setList(null);
+    setPage(1);
+    setEmail("");
+  }
+
+  function refresh() {
+    setRefreshing(true);
+    setReloadKey((key) => key + 1);
+  }
+
+  function changePage(newPage: number) {
+    setList(null);
+    setPage(newPage);
+  }
+
+  const orders = list?.data;
 
   return (
     <>
@@ -58,10 +101,7 @@ export default function ManagementOrdersPage() {
       <fieldset role="group">
         <select
           value={paymentStatus}
-          onChange={(e) => {
-            setOrders(null);
-            setPaymentStatus(e.target.value);
-          }}
+          onChange={(e) => changeStatus(e.target.value)}
           aria-label="Payment status"
         >
           <option value="">All payment statuses</option>
@@ -73,11 +113,31 @@ export default function ManagementOrdersPage() {
         </select>
         <button
           className="secondary outline"
-          onClick={() => setReloadKey((key) => key + 1)}
+          onClick={refresh}
+          aria-busy={refreshing}
+          disabled={refreshing}
         >
           Refresh
         </button>
       </fieldset>
+
+      <form onSubmit={searchEmail}>
+        <fieldset role="group">
+          <input
+            type="email"
+            value={emailInput}
+            onChange={(e) => setEmailInput(e.target.value)}
+            placeholder="Customer email"
+            aria-label="Customer email"
+          />
+          <button type="submit">Search</button>
+          {email && (
+            <button type="button" className="secondary" onClick={clearEmail}>
+              Clear
+            </button>
+          )}
+        </fieldset>
+      </form>
 
       {error && (
         <article role="alert">
@@ -120,6 +180,15 @@ export default function ManagementOrdersPage() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {list && (
+        <Pagination
+          page={list.pagination.page}
+          pageSize={list.pagination.pageSize}
+          total={list.pagination.total}
+          onPageChange={changePage}
+        />
       )}
     </>
   );

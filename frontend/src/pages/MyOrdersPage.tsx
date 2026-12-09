@@ -5,8 +5,9 @@ import {
   formatMoney,
   formatStatus,
   getMyOrders,
-  type OrderSummary,
+  type OrderList,
 } from "../api";
+import Pagination from "../components/Pagination";
 
 type Props = {
   email: string;
@@ -21,7 +22,8 @@ const formatDate = (date: string) =>
 
 export default function MyOrdersPage({ email, setEmail }: Props) {
   const [emailInput, setEmailInput] = useState(email);
-  const [orders, setOrders] = useState<OrderSummary[] | null>(null);
+  const [list, setList] = useState<OrderList | null>(null);
+  const [page, setPage] = useState(1);
   const [error, setError] = useState<string | null>(null);
   // Changing this number reloads the list, even if the email didn't change
   const [reloadKey, setReloadKey] = useState(0);
@@ -30,10 +32,10 @@ export default function MyOrdersPage({ email, setEmail }: Props) {
   useEffect(() => {
     if (!email) return;
     let cancelled = false; // ignore the answer if the email changed meanwhile
-    getMyOrders(email)
-      .then((list) => {
+    getMyOrders(email, page)
+      .then((loaded) => {
         if (cancelled) return;
-        setOrders(list.data);
+        setList(loaded);
         setError(null);
       })
       .catch((err) => {
@@ -45,13 +47,21 @@ export default function MyOrdersPage({ email, setEmail }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [email, reloadKey]);
+  }, [email, page, reloadKey]);
 
   function showOrders(event: FormEvent) {
     event.preventDefault();
-    setOrders(null);
+    setList(null);
+    setPage(1);
     setEmail(emailInput.trim().toLowerCase());
     setReloadKey((key) => key + 1);
+  }
+
+  const orders = list?.data;
+
+  function changePage(newPage: number) {
+    setList(null);
+    setPage(newPage);
   }
 
   return (
@@ -115,6 +125,15 @@ export default function MyOrdersPage({ email, setEmail }: Props) {
             </tbody>
           </table>
         </div>
+      )}
+
+      {list && (
+        <Pagination
+          page={list.pagination.page}
+          pageSize={list.pagination.pageSize}
+          total={list.pagination.total}
+          onPageChange={changePage}
+        />
       )}
     </>
   );
