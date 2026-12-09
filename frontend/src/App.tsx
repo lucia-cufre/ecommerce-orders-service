@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { CartItem } from "./api";
 import ProductsPage from "./pages/ProductsPage";
 import OrderPage from "./pages/OrderPage";
+import MyOrdersPage from "./pages/MyOrdersPage";
 
 export default function App() {
   // The cart lives only in the frontend: the order is created at checkout
@@ -36,6 +37,7 @@ export default function App() {
             element={<ProductsPage cart={cart} setCart={setCart} email={email} setEmail={setEmail} />}
           />
           <Route path="/orders/:id" element={<OrderPage email={email} />} />
+          <Route path="/orders" element={<MyOrdersPage email={email} setEmail={setEmail} />} />
         </Routes>
       </main>
     </BrowserRouter>
