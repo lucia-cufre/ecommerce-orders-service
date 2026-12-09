@@ -1,11 +1,26 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ApiError, formatMoney, formatStatus, getAllOrders, type OrderSummary } from "../api";
+import {
+  ApiError,
+  formatMoney,
+  formatStatus,
+  getAllOrders,
+  type OrderSummary,
+} from "../api";
 
-const PAYMENT_STATUSES = ["pending", "paid", "expired", "refund_pending", "refunded"];
+const PAYMENT_STATUSES = [
+  "pending",
+  "paid",
+  "expired",
+  "refund_pending",
+  "refunded",
+];
 
 const formatDate = (date: string) =>
-  new Date(date).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  new Date(date).toLocaleString("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 
 // Management: every order, with a filter by payment status.
 // No authentication in this assessment; in production this page would require an admin login.
@@ -27,7 +42,9 @@ export default function ManagementOrdersPage() {
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err instanceof ApiError ? err.message : "Couldn't load the orders.");
+        setError(
+          err instanceof ApiError ? err.message : "Couldn't load the orders.",
+        );
       });
     return () => {
       cancelled = true;
@@ -54,7 +71,10 @@ export default function ManagementOrdersPage() {
             </option>
           ))}
         </select>
-        <button className="secondary outline" onClick={() => setReloadKey((key) => key + 1)}>
+        <button
+          className="secondary outline"
+          onClick={() => setReloadKey((key) => key + 1)}
+        >
           Refresh
         </button>
       </fieldset>

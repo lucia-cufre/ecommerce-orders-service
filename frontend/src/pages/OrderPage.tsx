@@ -172,13 +172,12 @@ export default function OrderPage({ email }: { email: string }) {
         </article>
       )}
 
-      {actions.includes("request_refund") && (
-        <button className="outline" onClick={refund} disabled={busy}>
-          Request a full refund
-        </button>
-      )}
-
-      <p>
+      <div className="actions">
+        {actions.includes("request_refund") && (
+          <button className="outline" onClick={refund} disabled={busy}>
+            Request a full refund
+          </button>
+        )}
         <button
           className="secondary outline"
           onClick={() => setReloadKey((key) => key + 1)}
@@ -186,7 +185,7 @@ export default function OrderPage({ email }: { email: string }) {
         >
           Refresh
         </button>
-      </p>
+      </div>
     </>
   );
 }

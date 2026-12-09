@@ -2,6 +2,7 @@ import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { useEffect, useState } from "react";
 import type { CartItem } from "./api";
 import ProductsPage from "./pages/ProductsPage";
+import CartPage from "./pages/CartPage";
 import OrderPage from "./pages/OrderPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
 import ManagementOrdersPage from "./pages/ManagementOrdersPage";
@@ -19,6 +20,8 @@ export default function App() {
     localStorage.setItem("customerEmail", email);
   }, [email]);
 
+  const cartSize = cart.reduce((sum, item) => sum + item.quantity, 0);
+
   return (
     <BrowserRouter>
       <header className="container">
@@ -31,6 +34,12 @@ export default function App() {
           <ul>
             <li>
               <Link to="/">Products</Link>
+            </li>
+            <li>
+              <Link to="/cart">
+                Cart{" "}
+                {cartSize > 0 && <span className="cart-count">{cartSize}</span>}
+              </Link>
             </li>
             <li>
               <Link to="/orders">My orders</Link>
@@ -46,8 +55,12 @@ export default function App() {
         <Routes>
           <Route
             path="/"
+            element={<ProductsPage cart={cart} setCart={setCart} />}
+          />
+          <Route
+            path="/cart"
             element={
-              <ProductsPage
+              <CartPage
                 cart={cart}
                 setCart={setCart}
                 email={email}

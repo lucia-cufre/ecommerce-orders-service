@@ -11,8 +11,8 @@ export default function OrderBreakdown({ order }: { order: OrderDetails }) {
         <tr>
           <th>Product</th>
           <th>Quantity</th>
-          <th>Unit price</th>
-          <th>Total</th>
+          <th className="amount">Unit price</th>
+          <th className="amount">Total</th>
         </tr>
       </thead>
       <tbody>
@@ -20,29 +20,33 @@ export default function OrderBreakdown({ order }: { order: OrderDetails }) {
           <tr key={item.productId}>
             <td>{item.name}</td>
             <td>{item.quantity}</td>
-            <td>{money(item.unitPriceMinor)}</td>
-            <td>{money(item.lineTotalMinor)}</td>
+            <td className="amount">{money(item.unitPriceMinor)}</td>
+            <td className="amount">{money(item.lineTotalMinor)}</td>
           </tr>
         ))}
       </tbody>
       <tfoot>
         <tr>
           <td colSpan={3}>Subtotal</td>
-          <td>{money(order.pricing.subtotalMinor)}</td>
+          <td className="amount">{money(order.pricing.subtotalMinor)}</td>
         </tr>
         {order.pricing.discountMinor > 0 && (
           <tr>
             <td colSpan={3}>Discount ({order.pricing.couponCode})</td>
-            <td>-{money(order.pricing.discountMinor)}</td>
+            <td className="amount">-{money(order.pricing.discountMinor)}</td>
           </tr>
         )}
         <tr>
           <td colSpan={3}>VAT ({order.pricing.vatRate}%)</td>
-          <td>{money(order.pricing.vatMinor)}</td>
+          <td className="amount">{money(order.pricing.vatMinor)}</td>
         </tr>
         <tr>
-          <td colSpan={3}><strong>Total</strong></td>
-          <td><strong>{money(order.pricing.totalMinor)}</strong></td>
+          <td colSpan={3}>
+            <strong>Total</strong>
+          </td>
+          <td className="amount">
+            <strong>{money(order.pricing.totalMinor)}</strong>
+          </td>
         </tr>
       </tfoot>
     </table>
