@@ -1,6 +1,19 @@
-import { useEffect, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import {
+  useEffect,
+  useState,
+  type Dispatch,
+  type FormEvent,
+  type SetStateAction,
+} from "react";
 import { useNavigate } from "react-router-dom";
-import { ApiError, createOrder, formatMoney, getProducts, type CartItem, type Product } from "../api";
+import {
+  ApiError,
+  createOrder,
+  formatMoney,
+  getProducts,
+  type CartItem,
+  type Product,
+} from "../api";
 
 type Props = {
   cart: CartItem[];
@@ -9,7 +22,12 @@ type Props = {
   setEmail: (email: string) => void;
 };
 
-export default function ProductsPage({ cart, setCart, email, setEmail }: Props) {
+export default function ProductsPage({
+  cart,
+  setCart,
+  email,
+  setEmail,
+}: Props) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +47,9 @@ export default function ProductsPage({ cart, setCart, email, setEmail }: Props) 
       const existing = current.find((item) => item.productId === productId);
       if (existing) {
         return current.map((item) =>
-          item.productId === productId ? { ...item, quantity: item.quantity + 1 } : item,
+          item.productId === productId
+            ? { ...item, quantity: item.quantity + 1 }
+            : item,
         );
       }
       return [...current, { productId, quantity: 1 }];
@@ -40,7 +60,9 @@ export default function ProductsPage({ cart, setCart, email, setEmail }: Props) 
     setCart((current) =>
       quantity <= 0
         ? current.filter((item) => item.productId !== productId)
-        : current.map((item) => (item.productId === productId ? { ...item, quantity } : item)),
+        : current.map((item) =>
+            item.productId === productId ? { ...item, quantity } : item,
+          ),
     );
   }
 
@@ -55,7 +77,11 @@ export default function ProductsPage({ cart, setCart, email, setEmail }: Props) 
       setCouponCode("");
       navigate(`/orders/${order.id}`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Something went wrong. Please try again.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -68,7 +94,10 @@ export default function ProductsPage({ cart, setCart, email, setEmail }: Props) 
   return (
     <>
       <h1>Products</h1>
-      <p>Prices exclude VAT. VAT and discounts are calculated when you proceed to payment.</p>
+      <p>
+        Prices exclude VAT. VAT and discounts are calculated when you proceed to
+        payment.
+      </p>
 
       {error && (
         <article role="alert">
@@ -91,11 +120,18 @@ export default function ProductsPage({ cart, setCart, email, setEmail }: Props) 
             </header>
             <p>{product.shortDescription}</p>
             <p>
-              {product.priceGbpMinor !== null && formatMoney(product.priceGbpMinor, "GBP")}
-              {product.priceGbpMinor !== null && product.priceEurMinor !== null && " · "}
-              {product.priceEurMinor !== null && formatMoney(product.priceEurMinor, "EUR")}
+              {product.priceGbpMinor !== null &&
+                formatMoney(product.priceGbpMinor, "GBP")}
+              {product.priceGbpMinor !== null &&
+                product.priceEurMinor !== null &&
+                " · "}
+              {product.priceEurMinor !== null &&
+                formatMoney(product.priceEurMinor, "EUR")}
             </p>
-            <button onClick={() => addToCart(product.id)} disabled={!product.available}>
+            <button
+              onClick={() => addToCart(product.id)}
+              disabled={!product.available}
+            >
               {product.available ? "Add to cart" : "Out of stock"}
             </button>
           </article>
@@ -118,19 +154,26 @@ export default function ProductsPage({ cart, setCart, email, setEmail }: Props) 
             <tbody>
               {cart.map((item) => (
                 <tr key={item.productId}>
-                  <td>{productById.get(item.productId)?.name ?? item.productId}</td>
+                  <td>
+                    {productById.get(item.productId)?.name ?? item.productId}
+                  </td>
                   <td>
                     <input
                       type="number"
                       min={1}
                       max={100}
                       value={item.quantity}
-                      onChange={(e) => changeQuantity(item.productId, Number(e.target.value))}
+                      onChange={(e) =>
+                        changeQuantity(item.productId, Number(e.target.value))
+                      }
                       aria-label="Quantity"
                     />
                   </td>
                   <td>
-                    <button className="secondary outline" onClick={() => changeQuantity(item.productId, 0)}>
+                    <button
+                      className="secondary outline"
+                      onClick={() => changeQuantity(item.productId, 0)}
+                    >
                       Remove
                     </button>
                   </td>
@@ -152,7 +195,10 @@ export default function ProductsPage({ cart, setCart, email, setEmail }: Props) 
             </label>
             <label>
               Discount coupon (optional)
-              <input value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
+              <input
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+              />
             </label>
             <button type="submit" aria-busy={submitting} disabled={submitting}>
               Proceed to payment

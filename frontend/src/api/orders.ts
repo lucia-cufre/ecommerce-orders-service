@@ -3,13 +3,18 @@
 import { request, withEmail } from "./client";
 import type { CartItem, OrderDetails, OrderList } from "./types";
 
-export const createOrder = (email: string, items: CartItem[], couponCode?: string) =>
+export const createOrder = (
+  email: string,
+  items: CartItem[],
+  couponCode?: string,
+) =>
   request<{ id: string }>("/orders", {
     method: "POST",
     body: JSON.stringify({ email, items, couponCode: couponCode || undefined }),
   });
 
-export const getMyOrders = (email: string) => request<OrderList>(`/orders?${withEmail(email)}`);
+export const getMyOrders = (email: string) =>
+  request<OrderList>(`/orders?${withEmail(email)}`);
 
 export const getMyOrder = (id: string, email: string) =>
   request<OrderDetails>(`/orders/${id}?${withEmail(email)}`);
@@ -23,4 +28,6 @@ export const payOrder = (id: string, email: string, success: boolean) =>
   );
 
 export const requestRefund = (id: string, email: string) =>
-  request<OrderDetails>(`/orders/${id}/refund?${withEmail(email)}`, { method: "POST" });
+  request<OrderDetails>(`/orders/${id}/refund?${withEmail(email)}`, {
+    method: "POST",
+  });

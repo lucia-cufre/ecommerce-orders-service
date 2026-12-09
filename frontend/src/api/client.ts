@@ -13,7 +13,11 @@ export class ApiError extends Error {
 
 // Calls the API and returns the JSON body. Any status not in okStatuses becomes an
 // ApiError with the backend's message, so pages can show it as it is.
-export async function request<T>(path: string, options: RequestInit = {}, okStatuses = [200, 201]) {
+export async function request<T>(
+  path: string,
+  options: RequestInit = {},
+  okStatuses = [200, 201],
+) {
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: { "Content-Type": "application/json", ...options.headers },
@@ -21,9 +25,13 @@ export async function request<T>(path: string, options: RequestInit = {}, okStat
   const body = await response.json().catch(() => null);
 
   if (!okStatuses.includes(response.status)) {
-    throw new ApiError(body?.error ?? `Request failed (${response.status})`, response.status);
+    throw new ApiError(
+      body?.error ?? `Request failed (${response.status})`,
+      response.status,
+    );
   }
   return body as T;
 }
 
-export const withEmail = (email: string) => `email=${encodeURIComponent(email)}`;
+export const withEmail = (email: string) =>
+  `email=${encodeURIComponent(email)}`;

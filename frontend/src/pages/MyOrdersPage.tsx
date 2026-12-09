@@ -1,6 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ApiError, formatMoney, formatStatus, getMyOrders, type OrderSummary } from "../api";
+import {
+  ApiError,
+  formatMoney,
+  formatStatus,
+  getMyOrders,
+  type OrderSummary,
+} from "../api";
 
 type Props = {
   email: string;
@@ -8,7 +14,10 @@ type Props = {
 };
 
 const formatDate = (date: string) =>
-  new Date(date).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  new Date(date).toLocaleString("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 
 export default function MyOrdersPage({ email, setEmail }: Props) {
   const [emailInput, setEmailInput] = useState(email);
@@ -29,7 +38,9 @@ export default function MyOrdersPage({ email, setEmail }: Props) {
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err instanceof ApiError ? err.message : "Couldn't load your orders.");
+        setError(
+          err instanceof ApiError ? err.message : "Couldn't load your orders.",
+        );
       });
     return () => {
       cancelled = true;

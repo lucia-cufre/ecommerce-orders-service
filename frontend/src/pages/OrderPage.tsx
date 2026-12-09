@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ApiError, formatStatus, getMyOrder, payOrder, requestRefund, type OrderDetails } from "../api";
+import {
+  ApiError,
+  formatStatus,
+  getMyOrder,
+  payOrder,
+  requestRefund,
+  type OrderDetails,
+} from "../api";
 import OrderBreakdown from "../components/OrderBreakdown";
 
 // Seconds left until a date, updated every second
@@ -35,7 +42,9 @@ export default function OrderPage({ email }: { email: string }) {
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err instanceof ApiError ? err.message : "Couldn't load the order.");
+        setError(
+          err instanceof ApiError ? err.message : "Couldn't load the order.",
+        );
       });
     return () => {
       cancelled = true;
@@ -50,7 +59,10 @@ export default function OrderPage({ email }: { email: string }) {
   useEffect(() => {
     if (!isPending || !expiresAt) return;
     const msLeft = new Date(expiresAt).getTime() - Date.now();
-    const timer = setTimeout(() => setReloadKey((key) => key + 1), Math.max(0, msLeft) + 1000);
+    const timer = setTimeout(
+      () => setReloadKey((key) => key + 1),
+      Math.max(0, msLeft) + 1000,
+    );
     return () => clearTimeout(timer);
   }, [isPending, expiresAt]);
 
@@ -61,7 +73,11 @@ export default function OrderPage({ email }: { email: string }) {
     try {
       await action();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Something went wrong. Please try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -87,7 +103,8 @@ export default function OrderPage({ email }: { email: string }) {
   if (!email) {
     return (
       <p>
-        Enter your email on the <Link to="/orders">My orders</Link> page to see this order.
+        Enter your email on the <Link to="/orders">My orders</Link> page to see
+        this order.
       </p>
     );
   }
@@ -108,8 +125,8 @@ export default function OrderPage({ email }: { email: string }) {
       </hgroup>
 
       <p>
-        Order status: <strong>{formatStatus(order.orderStatus)}</strong> · Payment status:{" "}
-        <strong>{formatStatus(order.paymentStatus)}</strong>
+        Order status: <strong>{formatStatus(order.orderStatus)}</strong> ·
+        Payment status: <strong>{formatStatus(order.paymentStatus)}</strong>
         {order.refund && (
           <>
             {" "}
@@ -136,13 +153,19 @@ export default function OrderPage({ email }: { email: string }) {
             </strong>
           </p>
           <p>
-            <small>Payments are simulated: choose the result of the attempt.</small>
+            <small>
+              Payments are simulated: choose the result of the attempt.
+            </small>
           </p>
           <div role="group">
             <button onClick={() => pay(true)} disabled={busy}>
               Pay (success)
             </button>
-            <button className="secondary" onClick={() => pay(false)} disabled={busy}>
+            <button
+              className="secondary"
+              onClick={() => pay(false)}
+              disabled={busy}
+            >
               Pay (failure)
             </button>
           </div>
@@ -156,7 +179,11 @@ export default function OrderPage({ email }: { email: string }) {
       )}
 
       <p>
-        <button className="secondary outline" onClick={() => setReloadKey((key) => key + 1)} disabled={busy}>
+        <button
+          className="secondary outline"
+          onClick={() => setReloadKey((key) => key + 1)}
+          disabled={busy}
+        >
           Refresh
         </button>
       </p>

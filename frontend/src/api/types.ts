@@ -60,7 +60,11 @@ export type OrderDetails = {
   // management only
   customer?: { id: string; name: string; email: string };
   paymentAttempts?: { status: string; createdAt: string }[];
-  confirmationEmail?: { status: string; attempts: number; lastError: string | null } | null;
+  confirmationEmail?: {
+    status: string;
+    attempts: number;
+    lastError: string | null;
+  } | null;
 };
 
 export type CartItem = { productId: string; quantity: number };
