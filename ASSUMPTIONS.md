@@ -4,10 +4,10 @@ Business rules that weren't fully defined in the requirements, and the decisions
 
 ## Scope
 
-- "Order management" is interpreted as the customer's view of their own orders
-  ("My orders"), since payments and refunds are customer actions. There is no admin panel.
-- Customers are identified only by email. Authentication is out of scope
-  (see Known limitations in the README).
+- "Order management" covers both sides: customers see and act on their own orders
+  ("My orders": pay, request a refund), and management sees all orders and approves,
+  rejects or retries refunds. Both live in the same app for this assessment.
+- Customers are identified only by email. Authentication is out of scope.
 
 ## Orders
 
@@ -45,43 +45,8 @@ Business rules that weren't fully defined in the requirements, and the decisions
 - The coupon code is copied into the order (no foreign key), so the order keeps it even
   if the coupon changes later.
 
-## Stock
-
-- Stock is reserved (decremented) when the order is created.
-- Stock is returned when an order expires, is cancelled or is refunded.
-- If there isn't enough stock and `allowSellingWhenOutOfStock` is false, the order is
-  rejected.
-
 ## Payments
 
 - A failed payment attempt doesn't close the order. The customer can retry until the
   order expires.
-- Payment is rejected if the order is already paid, expired, cancelled or refunded.
-- The 10-minute rule is checked when paying (`expiresAt`), so it holds even if the
-  expiration job hasn't run yet.
-
-## Customer counters
-
-- `completedOrdersCount` is incremented when an order is paid.
-- `abandonedOrdersCount` is incremented when an order expires.
-
-## Refunds
-
-- Only full refunds of paid orders, so there is at most one refund per order.
-- The refund amount is always the order total.
-
-## Confirmation emails
-
-- Emails are sent at least once: in rare cases (a worker crash right after sending),
-  a customer could receive a duplicate confirmation.
-- After N failed attempts, the email is marked as failed and stays in the outbox for
-  investigation. The order stays paid.
-
-## IDs
-
-- Customers, products and coupons keep the string IDs from the provided data.
-- New records (orders, items, payments, refunds, outbox events) use UUIDs, which can't
-  be guessed. This matters because there is no authentication.
-
-
-  When allowSellingWhenOutOfStock is true, stock is still decremented and can go below zero; a negative value represents units on backorder.
+- Payment is rejected if the order is already paid, expired or refunded.
