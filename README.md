@@ -35,6 +35,8 @@ npm run db:seed
 npm run dev:api
 
 # 5. Run the background worker (terminal 2)
+cd backend
+nvm use
 npm run dev:worker
 ```
 
