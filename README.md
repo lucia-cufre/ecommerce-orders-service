@@ -15,6 +15,9 @@ and a confirmation email is sent in the background after a successful payment.
 ## Getting started
 
 ```bash
+# 0. Use Node 22 (from .nvmrc); older versions fail when creating orders
+nvm use
+
 # 1. Start PostgreSQL
 docker compose up -d
 
