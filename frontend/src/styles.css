@@ -78,3 +78,14 @@
   font-size: 0.8rem;
   text-align: center;
 }
+
+/* Phones: the nav links go under the title instead of overflowing */
+@media (max-width: 576px) {
+  header nav {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  header nav ul {
+    flex-wrap: wrap;
+  }
+}

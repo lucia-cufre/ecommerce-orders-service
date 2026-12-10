@@ -72,6 +72,7 @@ describe("refunds", () => {
     // A rejected refund is final: the customer can't request it again
     const details = await request(app).get(`/orders/${orderId}`).query({ email: ALICE });
     expect(details.body.availableActions).toEqual([]);
+    expect((await requestRefund(orderId)).status).toBe(409);
   });
 
   it("lets management retry a refund the provider couldn't process", async () => {

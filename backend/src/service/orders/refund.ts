@@ -12,9 +12,18 @@ export async function requestRefund(orderId: string, email: string) {
   await prisma.$transaction(async (tx) => {
     const order = await tx.order.findFirst({
       where: { id: orderId, customer: { email } },
+      include: { refund: true },
     });
     if (!order) {
       throw new NotFoundError(`Order not found: ${orderId}`);
+    }
+
+    // Full refunds only: one refund per order. A rejected refund is final, and the
+    // order is back to "paid", so the status check below wouldn't catch it.
+    if (order.refund) {
+      throw new ConflictError(
+        `A refund was already requested for order ${orderId} (refund status: ${order.refund.status})`,
+      );
     }
 
     // Conditional update: only a paid order can move to refund_pending.
