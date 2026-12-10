@@ -15,7 +15,7 @@ and a confirmation email is sent in the background after a successful payment.
 ## Getting started
 
 ```bash
-# 0. Use Node 22 (from .nvmrc); older versions fail when creating orders
+# 0. Use Node 22 (from .nvmrc) in every new terminal; older versions fail
 nvm use
 
 # 1. Start PostgreSQL
@@ -26,8 +26,9 @@ cd backend
 npm install
 cp .env.example .env
 
-# 3. Create the database tables and load the sample data
+# 3. Create the database tables, generate the Prisma client and load the sample data
 npx prisma migrate dev
+npx prisma generate
 npm run db:seed
 
 # 4. Run the API (terminal 1)
@@ -47,6 +48,7 @@ Then the frontend, in a third terminal:
 ```bash
 # 6. Install and run the React app (terminal 3, from the repo root)
 cd frontend
+nvm use
 npm install
 npm run dev
 ```
